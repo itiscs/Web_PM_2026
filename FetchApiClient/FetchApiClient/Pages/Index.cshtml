@@ -1,78 +1,359 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Панель управления товарами";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-</div>
+<style>
+    :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --danger: #ef4444;
+        --danger-hover: #dc2626;
+        --secondary: #e2e8f0;
+        --secondary-hover: #cbd5e1;
+        --border: #e2e8f0;
+        --radius: 10px;
+    }
 
-<div id="userInfo" style="display:none;">
-    <p>Добро пожаловать <span id="userName"></span>!</p>
-    <input type="button" value="Выйти" id="logOut" />
-</div>
-<div id="loginForm">
-    <h3>Вход на сайт</h3>
-    <p>
-        <label>Введите username</label><br />
-        <input type="username" id="username" />
-    </p>
-    <p>
-        <label>Введите пароль</label><br />
-        <input type="password" id="password" />
-    </p>
-    <input type="submit" id="submitLogin" value="Логин" />
-</div>
-<p>
-    <input type="submit" id="getData" value="Получить данные" />
-</p>
+    body {
+        background-color: var(--bg-page);
+        color: var(--text-main);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        margin: 0;
+        padding: 24px;
+        line-height: 1.5;
+    }
 
-<div id="dataBlock" style="display:none">
-    <h2>Список товаров</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>Название</th>
-                <th>Описание</th>
-                <th>Цена</th>
-                <th>Количество</th>
-                <th>Категория</th>
-                <th>Изображение</th>
-                <th>Дата</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody cellpadding="3">
-        </tbody>
-    </table>
+    .app-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
 
-    <div>
-        <input type="hidden" id="productId" />
-        <dl>
-            <dt>Название:</dt>
-            <dd><input id="name" /></dd>
-            <dt>Описание:</dt>
-            <dd><input id="descr" /></dd>
-            <dt>Цена:</dt>
-            <dd><input id="price" type="number" /></dd>
-            <dt>Количество:</dt>
-            <dd><input id="count" type="number" /></dd>
-            <dt>Категория:</dt>
-            <dd><input id="categ" /></dd>
-            <dt>Изображение:</dt>
-            <dd><input id="image" /></dd>
-            <dt>Дата создания:</dt>
-            <dd><input id="created" readonly /></dd>
-        </dl>
-        <p>
-            <button id="saveBtn">Сохранить</button>
-            <button id="resetBtn">Сбросить</button>
-        </p>
+    .app-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+        .app-header h1 {
+            font-size: 1.75rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+    .card {
+        background: var(--bg-card);
+        border-radius: var(--radius);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--border);
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    /* Блок авторизации */
+    .login-card {
+        max-width: 400px;
+        margin: 40px auto;
+    }
+
+        .login-card h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.25rem;
+        }
+
+    /* Панель пользователя */
+    .user-bar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: var(--bg-card);
+        padding: 12px 20px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+    }
+
+        .user-bar p {
+            margin: 0;
+            font-weight: 500;
+        }
+
+    /* Формы и поля ввода */
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+    input[type="text"],
+    input[type="username"],
+    input[type="password"],
+    input[type="number"],
+    input:not([type]) {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        box-sizing: border-box;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input[readonly] {
+        background-color: var(--bg-page);
+        color: var(--text-muted);
+        cursor: not-allowed;
+    }
+
+    /* Кнопки */
+    button,
+    input[type="submit"],
+    input[type="button"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 18px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+    }
+
+        button:active,
+        input[type="submit"]:active,
+        input[type="button"]:active {
+            transform: scale(0.98);
+        }
+
+    /* Основная кнопка */
+    #submitLogin,
+    #saveBtn,
+    #getData {
+        background-color: var(--primary);
+        color: #ffffff;
+    }
+
+        #submitLogin:hover,
+        #saveBtn:hover,
+        #getData:hover {
+            background-color: var(--primary-hover);
+        }
+
+    #submitLogin {
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    /* Второстепенная кнопка */
+    #resetBtn,
+    #logOut {
+        background-color: var(--secondary);
+        color: var(--text-main);
+    }
+
+        #resetBtn:hover,
+        #logOut:hover {
+            background-color: var(--secondary-hover);
+        }
+
+    /* Сетка формы редактирования */
+    .product-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    /* Таблица */
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.925rem;
+    }
+
+    th {
+        background-color: var(--bg-page);
+        color: var(--text-muted);
+        font-weight: 600;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    /* Кнопки внутри таблицы (создаются через JS) */
+    td:last-child {
+        display: flex;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+        td:last-child button:first-child {
+            background-color: var(--secondary);
+            color: var(--text-main);
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+            td:last-child button:first-child:hover {
+                background-color: var(--secondary-hover);
+            }
+
+        td:last-child button:last-child {
+            background-color: #fee2e2;
+            color: var(--danger);
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+            td:last-child button:last-child:hover {
+                background-color: var(--danger);
+                color: #ffffff;
+            }
+</style>
+
+<div class="app-container">
+    <!-- Шапка страницы -->
+    <div class="app-header">
+        <h1 class="display-4">Управление товарами</h1>
+
+        <div id="userInfo" style="display:none;">
+            <div class="user-bar">
+                <p>Добро пожаловать, <strong id="userName"></strong>!</p>
+                <input type="button" value="Выйти" id="logOut" />
+            </div>
+        </div>
     </div>
-   
 
+    <!-- Форма входа -->
+    <div id="loginForm" class="card login-card">
+        <h3>Вход на сайт</h3>
+        <div class="form-group">
+            <label for="username">Введите username</label>
+            <input type="username" id="username" placeholder="Логин" />
+        </div>
+        <div class="form-group">
+            <label for="password">Введите пароль</label>
+            <input type="password" id="password" placeholder="••••••••" />
+        </div>
+        <input type="submit" id="submitLogin" value="Войти" />
+    </div>
 
+    <!-- Кнопка загрузки данных -->
+    <div style="margin-bottom: 20px;">
+        <input type="submit" id="getData" value="Получить данные" />
+    </div>
+
+    <!-- Основной блок с таблицей и формой -->
+    <div id="dataBlock" style="display:none">
+        
+        <!-- Карточка добавления / редактирования товара -->
+        <div class="card">
+            <h3 style="margin-top: 0; margin-bottom: 16px;">Добавить или изменить товар</h3>
+            <input type="hidden" id="productId" />
+            
+            <div class="product-form-grid">
+                <div class="form-group">
+                    <label for="name">Название</label>
+                    <input id="name" placeholder="Например: Ноутбук" />
+                </div>
+                <div class="form-group">
+                    <label for="descr">Описание</label>
+                    <input id="descr" placeholder="Краткое описание" />
+                </div>
+                <div class="form-group">
+                    <label for="price">Цена</label>
+                    <input id="price" type="number" placeholder="0" />
+                </div>
+                <div class="form-group">
+                    <label for="count">Количество</label>
+                    <input id="count" type="number" placeholder="0" />
+                </div>
+                <div class="form-group">
+                    <label for="categ">Категория</label>
+                    <input id="categ" placeholder="Электроника" />
+                </div>
+                <div class="form-group">
+                    <label for="image">Изображение (URL)</label>
+                    <input id="image" placeholder="https://..." />
+                </div>
+                <div class="form-group">
+                    <label for="created">Дата создания</label>
+                    <input id="created" readonly placeholder="Автоматически" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button id="saveBtn">Сохранить</button>
+                <button id="resetBtn">Сбросить</button>
+            </div>
+        </div>
+
+        <!-- Карточка со списком товаров -->
+        <div class="card">
+            <h2 style="margin-top: 0; margin-bottom: 16px; font-size: 1.25rem;">Список товаров</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Описание</th>
+                            <th>Цена</th>
+                            <th>Количество</th>
+                            <th>Категория</th>
+                            <th>Изображение</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
 </div>
 
 <script>
@@ -83,8 +364,7 @@
     // при нажатии на кнопку отправки формы идет запрос к /token для получения токена
     document.getElementById("submitLogin").addEventListener("click", async e => {
         e.preventDefault();
-        // отправляет запрос и получаем ответ
-        const response = await fetch(loginApiUrl  +
+        const response = await fetch(loginApiUrl +
             new URLSearchParams({
                 username: document.getElementById("username").value,
                 password: document.getElementById("password").value
@@ -92,43 +372,36 @@
             method: "POST",
             headers: { "Accept": "application/json", "Content-Type": "application/json" }
         });
-        // если запрос прошел нормально
         if (response.ok === true) {
-            // получаем данные
             const data = await response.json();
-            // изменяем содержимое и видимость блоков на странице
             document.getElementById("userName").innerText = data.username;
             document.getElementById("userInfo").style.display = "block";
             document.getElementById("loginForm").style.display = "none";
-            // сохраняем в хранилище sessionStorage токен доступа
             sessionStorage.setItem(tokenKey, data.access_token);
         }
-        else  // если произошла ошибка, получаем код статуса
+        else
             console.log("Status: ", response.status);
     });
 
     // кнопка для обращения по пути "/data" для получения данных
     document.getElementById("getData").addEventListener("click", async e => {
         e.preventDefault();
-        // получаем токен из sessionStorage
         const token = sessionStorage.getItem(tokenKey);
-        // отправляем запрос к "/data
         const response = await fetch(apiUrl, {
             method: "GET",
             headers: {
                 "Accept": "application/json",
-                "Authorization": "Bearer " + token  // передача токена в заголовке
+                "Authorization": "Bearer " + token
             }
         });
 
         if (response.ok === true) {
             document.getElementById("dataBlock").style.display = "block";
-            
+
             const prods = await response.json();
             const rows = document.querySelector("tbody");
             rows.innerHTML = "";
 
-            // добавляем полученные элементы в таблицу
             prods.forEach(prod => rows.append(row(prod)));
         }
         else
@@ -158,15 +431,13 @@
             document.getElementById("created").value = prod.createdAt;
         }
         else {
-            // если произошла ошибка, получаем сообщение об ошибке
             const error = await response.json();
-            console.log(error.message); // и выводим его на консоль
+            console.log(error.message);
         }
     }
 
-    // Добавление пользователя
+    // Добавление товара
     async function createProduct(name, descr, image, price, count, categ, created) {
-
         const token = sessionStorage.getItem(tokenKey);
 
         const response = await fetch(apiUrl, {
@@ -182,7 +453,7 @@
                 imageUrl: image,
                 price: parseInt(price, 10),
                 category: categ,
-                stockQuantity: parseInt(count, 10)||0,
+                stockQuantity: parseInt(count, 10) || 0,
                 createdAt: new Date().toISOString()
             })
         });
@@ -195,8 +466,9 @@
             console.log(error.message);
         }
     }
+
     // Изменение товара
-    async function editProduct(id, name, descr, image, price, count, categ,created) {
+    async function editProduct(id, name, descr, image, price, count, categ, created) {
         const token = sessionStorage.getItem(tokenKey);
 
         const response = await fetch(apiUrl + id, {
@@ -213,11 +485,12 @@
                 imageUrl: image,
                 price: parseInt(price, 10),
                 category: categ,
-                stockQuantity: parseInt(count,10)
+                stockQuantity: parseInt(count, 10)
             })
         });
         if (response.ok === true) {
             document.querySelector(`tr[data-rowid='${id}']`).replaceWith(row({
+                id: id,
                 name: name,
                 description: descr,
                 imageUrl: image,
@@ -232,6 +505,7 @@
             console.log(error.message);
         }
     }
+
     // Удаление товара
     async function deleteProduct(id) {
         const token = sessionStorage.getItem(tokenKey);
@@ -254,7 +528,6 @@
 
     // создание строки для таблицы
     function row(prod) {
-
         const tr = document.createElement("tr");
         tr.setAttribute("data-rowid", prod.id);
 
@@ -315,12 +588,9 @@
         document.getElementById("created").value = "";
     }
 
-    // сброс значений формы
     document.getElementById("resetBtn").addEventListener("click", () => reset());
 
-
     document.getElementById("saveBtn").addEventListener("click", async () => {
-
         const id = document.getElementById("productId").value;
         const name = document.getElementById("name").value;
         const descr = document.getElementById("descr").value;
@@ -337,9 +607,7 @@
         reset();
     });
 
-    // условный выход - просто удаляем токен и меняем видимость блоков
     document.getElementById("logOut").addEventListener("click", e => {
-
         e.preventDefault();
         document.getElementById("userName").innerText = "";
         document.getElementById("userInfo").style.display = "none";
